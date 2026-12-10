@@ -14,8 +14,8 @@ Built first for pricing & analytics consulting work: one workspace per client.
 ## Getting started
 ```bash
 npm install
-npm run data:generate   # writes data/sample/*.csv
-npm run dev
+npm run dev             # generates the sample data on first run
+npm test                # checks the discovery engine
 ```
 
 ## Sample data
@@ -35,8 +35,20 @@ These problems are planted in the data so the discovery engine has something to 
 4. Two reps who discount far more than the rest
 5. Special pricing agreements (SPAs) that expired but are still being honored
 
+## Opportunity Cards (`/opportunities`)
+The discovery engine (`src/lib/discovery/`) reads the last 12 months of invoices and produces ranked Opportunity Cards. Each card has the yearly gross profit gain, current margin, suggested price change, a confidence score, the reason it was flagged and a details table.
+
+| Detector | What it looks for |
+|---|---|
+| Cost not passed on | Supplier cost increases where the same customers kept paying about the same price for the same SKUs (contract and SPA prices left out) |
+| Underpriced vs peers | Accounts paying 6%+ less than the median account of the same segment and size, relative to list price |
+| Rep discounting | Reps whose override rate is at least twice the median rep's |
+| Expired SPA | SPAs that ended but are still billed at the special price after the vendor stopped funding them |
+
+`npm test` checks the engine against the problems planted in the sample data.
+
 ## Roadmap
-1. Opportunity Cards (margin discovery)
+1. ~~Opportunity Cards (margin discovery)~~ ✓
 2. Scenario modeling: pass-through, floors and caps, rounding, volume loss; side-by-side impact
 3. Approval flow: Draft → Rep review → Exceptions → Approved → Synced → Active, with a timed rep review window and reason codes
 4. Account price sheets (PDF / Excel)
