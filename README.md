@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pricing Execution
 
-## Getting Started
+A pricing execution platform for B2B distributors. It finds margin leaks, models price changes, routes them through rep review, sends them to the ERP, and tracks whether the new prices actually show up on invoices.
 
-First, run the development server:
+Built first for pricing & analytics consulting work: one workspace per client.
 
+## Stack
+- **Next.js + TypeScript**: the screens and the server-side pricing math
+- **Supabase (Postgres)**: database and sign-in; row-level security keeps each client's data separate
+- **Drizzle**: database schema and queries (`src/db/schema.ts`)
+- **Tailwind**: styling
+- **Vercel**: hosting
+
+## Getting started
 ```bash
+npm install
+npm run data:generate   # writes data/sample/*.csv
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Sample data
+`scripts/generate-data.ts` builds a fictional electrical + HVAC distributor (same seed → same data):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Table | Rows (seed 42) |
+|---|---|
+| Items (SKUs) | ~1,900, in good-better-best tiers, pack sizes and a private label |
+| Customers | ~300: parent → division → ship-to |
+| Invoice lines | ~66,000 over 24 months (Dec 2024 – Nov 2026), ~$28M revenue at ~31% gross margin |
+| Plus | vendors, reps, price matrix, contract prices, SPAs, supplier cost history, price anchors |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+These problems are planted in the data so the discovery engine has something to find (listed in `data/sample/_answer_key.json`):
+1. A copper cost increase from three vendors, never passed on to customers
+2. A steel tariff, only half passed on
+3. Customers on a price level much too generous for their size
+4. Two reps who discount far more than the rest
+5. Special pricing agreements (SPAs) that expired but are still being honored
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Roadmap
+1. Opportunity Cards (margin discovery)
+2. Scenario modeling: pass-through, floors and caps, rounding, volume loss; side-by-side impact
+3. Approval flow: Draft → Rep review → Exceptions → Approved → Synced → Active, with a timed rep review window and reason codes
+4. Account price sheets (PDF / Excel)
+5. Realization tracking and price waterfall
