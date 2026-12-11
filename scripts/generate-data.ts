@@ -519,7 +519,7 @@ for (const terr of Object.keys(TERRITORIES)) {
   for (let k = 0; k < 3; k++) {
     reps.push({
       id: `R-${String(repSeq++).padStart(3, "0")}`,
-      name: faker.person.fullName(),
+      name: `${faker.person.firstName()} ${faker.person.lastName()}`,
       territory: terr,
       commissionPct: round(between(0.18, 0.26), 3),
       overrideRate: 0.035,
