@@ -126,6 +126,7 @@ export function detectPeerOutliers(ctx: Context): Opportunity[] {
         (contractShare ? `${Math.round(contractShare * n)} ${contractShare * n > 1 ? "are" : "is"} on contract pricing. ` : "") +
         (atRisk ? `${atRisk} ${atRisk > 1 ? "have" : "has"} bought much less in the last 3 months: handle with care.` : ""),
       action: `Move these accounts to within 3% of the peer median (at most +${pctText(MAX_STEP)} at a time), starting with non-contract accounts.`,
+      basis: { kind: "peer_outlier", accountFactor: Object.fromEntries(flagged.map((f) => [f.a.id, (med * (1 - TARGET_GAP)) / f.a.index])) },
       details: {
         columns: [
           { key: "account", label: "Account" },

@@ -1,15 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { KIND_LABEL, type DetailTable, type Opportunity, type OpportunityKind } from "@/lib/discovery/types";
+import { KIND_LABEL, type DetailTable, type Opportunity } from "@/lib/discovery/types";
 import { date, money, pct } from "@/lib/format";
+import { KIND_STYLE } from "@/lib/kind-style";
 
-export const KIND_STYLE: Record<OpportunityKind, { bar: string; badge: string; dot: string }> = {
-  cost_push: { bar: "bg-amber-500", badge: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
-  peer_outlier: { bar: "bg-violet-500", badge: "bg-violet-50 text-violet-800 ring-violet-200", dot: "bg-violet-500" },
-  override_leak: { bar: "bg-rose-500", badge: "bg-rose-50 text-rose-800 ring-rose-200", dot: "bg-rose-500" },
-  expired_spa: { bar: "bg-sky-500", badge: "bg-sky-50 text-sky-800 ring-sky-200", dot: "bg-sky-500" },
-};
 
 export function OpportunityCard({ o, dismissed, onDismiss }: { o: Opportunity; dismissed: boolean; onDismiss: () => void }) {
   const [open, setOpen] = useState(false);
@@ -58,13 +54,9 @@ export function OpportunityCard({ o, dismissed, onDismiss }: { o: Opportunity; d
           <button onClick={() => setOpen(!open)} className="rounded-md border border-slate-200 px-3 py-1.5 hover:bg-slate-50">
             {open ? "Hide details" : `Show details (${o.details.rows.length})`}
           </button>
-          <button
-            disabled
-            title="Coming with the Scenarios screen"
-            className="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
+          <Link href={`/scenarios/${o.id}`} className="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700">
             Model in scenario
-          </button>
+          </Link>
           <button onClick={onDismiss} className="ml-auto rounded-md px-3 py-1.5 text-slate-500 hover:bg-slate-50 hover:text-slate-900">
             {dismissed ? "Restore" : "Dismiss"}
           </button>

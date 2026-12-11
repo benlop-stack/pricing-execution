@@ -7,6 +7,13 @@ export const KIND_LABEL: Record<OpportunityKind, string> = {
   expired_spa: "Expired SPA",
 };
 
+/** What a scenario needs to rebuild this opportunity's price moves. */
+export type ScenarioBasis =
+  | { kind: "cost_push"; reason: string; effectiveDate: string }
+  | { kind: "peer_outlier"; accountFactor: Record<string, number> } // price × factor = full gap closed
+  | { kind: "override_leak"; repId: string }
+  | { kind: "expired_spa"; spaIds: string[] };
+
 export interface DetailTable {
   columns: { key: string; label: string; format?: "money" | "pct" | "int" | "text" | "date" }[];
   rows: Record<string, string | number>[];
@@ -34,6 +41,7 @@ export interface Opportunity {
   /** Recommended action. */
   action: string;
   details: DetailTable;
+  basis: ScenarioBasis;
 }
 
 export interface DiscoveryResult {

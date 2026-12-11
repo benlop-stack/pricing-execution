@@ -68,6 +68,7 @@ export function detectExpiredSpas(ctx: Context): Opportunity[] {
         `These agreements ended (the oldest on ${fmtDate(oldest)}), so the vendor no longer covers the lower cost, ` +
         `but ${allLines.length} invoice lines since then were still billed at the SPA price. Gross margin on those lines is ${pctText(margin(allLines))}.`,
       action: `Ask the vendors to renew the SPAs, or move these accounts back to their normal prices.`,
+      basis: { kind: "expired_spa", spaIds: rows.map((r) => String(r.spa)) },
       details: {
         columns: [
           { key: "spa", label: "SPA" },

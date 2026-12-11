@@ -132,6 +132,7 @@ export function detectCostPush(ctx: Context): Opportunity[] {
         `${pctText(marginBefore)} to ${pctText(marginAfter)}.` +
         (fixedLines ? ` ${Math.round((fixedLines / afterLines.length) * 100)}% of these sales are on contract or SPA prices and are not counted.` : ""),
       action: `Pass the remaining cost increase through to matrix prices on these SKUs; review contracts at renewal.`,
+      basis: { kind: "cost_push", reason, effectiveDate: eff },
       details: {
         columns: [
           { key: "vendor", label: "Vendor" },
