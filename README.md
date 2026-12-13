@@ -56,9 +56,22 @@ Model a price change before anyone approves it. Open one from any Opportunity Ca
 
 Lever settings are saved in the browser until the database is connected.
 
+## Sign-in and workspaces
+- **Sign-in**: email and password through Supabase Auth. New accounts confirm their email first. `src/proxy.ts` sends signed-out visitors to `/login`.
+- **Workspaces**: one per client. Whoever creates a workspace is its owner. A workspace either uses the sample data or has no data yet (uploading a client's data is next).
+- **Roles**: owner (everything, including members), analyst and manager (can edit), rep and viewer (read only). Owners invite people by email under **Workspace settings**. No email is sent: the person creates an account with that email, and joins after confirming it.
+- **Saved per workspace**: dismissed opportunities and scenario lever settings, shared by everyone in the workspace.
+- **Security**: every table has row-level security (`supabase/migrations/0001_workspaces.sql`). `supabase/tests/rls_test.sql` checks the rules with three test users inside a transaction that is always rolled back: it passes when it ends with `ALL_RLS_TESTS_PASSED`.
+- **Supabase project**: `zqqgpzrzsprzddnkfqcx` (US East). Its URL and publishable key are in `src/lib/supabase/config.ts`; both are public by design. Sign-in settings (site URL, allowed redirect URLs, password length) are in `supabase/auth-config.json`.
+- **Email**: Supabase's built-in sender only delivers to members of the Supabase organization, at most 2 emails an hour. Before clients sign up, connect a real email service under Supabase → Authentication → SMTP.
+
+To apply a migration or the sign-in settings, use the SQL editor in the Supabase dashboard, or the Management API with an access token.
+
 ## Roadmap
 1. ~~Opportunity Cards (margin discovery)~~ ✓
 2. ~~Scenario modeling: pass-through, floors and caps, rounding, volume loss; side-by-side impact~~ ✓
-3. Approval flow: Draft → Rep review → Exceptions → Approved → Synced → Active, with a timed rep review window and reason codes
-4. Account price sheets (PDF / Excel)
-5. Realization tracking and price waterfall
+3. ~~Sign-in and client workspaces~~ ✓
+4. Upload a client's data (items, customers, invoices)
+5. Approval flow: Draft → Rep review → Exceptions → Approved → Synced → Active, with a timed rep review window and reason codes
+6. Account price sheets (PDF / Excel)
+7. Realization tracking and price waterfall

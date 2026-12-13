@@ -1,6 +1,7 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useWorkspace } from "@/components/workspace/provider";
 import { KIND_LABEL } from "@/lib/discovery/types";
 import { money, pct } from "@/lib/format";
 import { priceRow, simulate, type ScenarioResult } from "@/lib/scenario/simulate";
@@ -16,23 +17,52 @@ const ROUNDING: { value: Rounding; label: string }[] = [
   { value: "99", label: "Ending .99 (prices over $5)" },
 ];
 
-export function Workbench({ base }: { base: ScenarioBase }) {
-  const storageKey = `pe.scenario.${base.id}`;
-  const [levers, setLevers] = useState<Levers>(base.defaults);
-  const [loaded, setLoaded] = useState(false);
+type SaveState = "loading" | "saved" | "saving" | "unsaved" | "error";
 
-  // Lever settings are kept in this browser until the database is connected.
+export function Workbench({ base }: { base: ScenarioBase }) {
+  const { supabase, current, canEdit } = useWorkspace();
+  const [levers, setLevers] = useState<Levers>(base.defaults);
+  const [save, setSave] = useState<SaveState>("loading");
+  const lastSaved = useRef<string>("");
+
+  // Lever settings are saved per workspace and scenario, shared by the workspace's members.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from localStorage after mount
-      if (saved) setLevers({ ...base.defaults, ...JSON.parse(saved) });
-    } catch {}
-    setLoaded(true);
-  }, [storageKey, base.defaults]);
+    let live = true;
+    supabase
+      .from("scenario_settings")
+      .select("levers")
+      .eq("workspace_id", current.id)
+      .eq("scenario_key", base.key)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!live) return;
+        const next = data ? { ...base.defaults, ...(data.levers as Partial<Levers>) } : base.defaults;
+        lastSaved.current = JSON.stringify(next);
+        setLevers(next);
+        setSave("saved");
+      });
+    return () => {
+      live = false;
+    };
+  }, [supabase, current.id, base.key, base.defaults]);
+
+  // Save a moment after the last change.
   useEffect(() => {
-    if (loaded) localStorage.setItem(storageKey, JSON.stringify(levers));
-  }, [levers, loaded, storageKey]);
+    if (save === "loading" || !canEdit) return;
+    const json = JSON.stringify(levers);
+    if (json === lastSaved.current) return;
+    setSave("unsaved");
+    const t = setTimeout(async () => {
+      setSave("saving");
+      const { error } = await supabase
+        .from("scenario_settings")
+        .upsert({ workspace_id: current.id, scenario_key: base.key, levers });
+      if (error) return setSave("error");
+      lastSaved.current = json;
+      setSave("saved");
+    }, 700);
+    return () => clearTimeout(t);
+  }, [levers, save, canEdit, supabase, current.id, base.key]);
 
   const set = <K extends keyof Levers>(k: K, v: Levers[K]) => setLevers((L) => ({ ...L, [k]: v }));
   const deferred = useDeferredValue(levers);
@@ -179,7 +209,11 @@ export function Workbench({ base }: { base: ScenarioBase }) {
           </section>
           <AccountsTable r={result} base={base} levers={deferred} />
           <div className="flex items-center justify-end gap-3">
-            <span className="text-xs text-slate-500">Your lever settings are saved in this browser.</span>
+            <span className={`text-xs ${save === "error" ? "text-rose-700" : "text-slate-500"}`}>
+              {!canEdit
+                ? "View only: your role can try levers, but changes aren't saved."
+                : { loading: "Loading saved settings…", saved: `Settings saved for everyone in ${current.name}.`, saving: "Saving…", unsaved: "Saving…", error: "Couldn't save. Check your connection." }[save]}
+            </span>
             <button
               disabled
               title="Coming with the Approvals screen"

@@ -117,6 +117,7 @@ export function detectCostPush(ctx: Context): Opportunity[] {
 
     out.push({
       id: "",
+      key: `cost_push:${reason}:${eff}`,
       kind: "cost_push",
       title: `${reason}: ${pctText(costPct)} cost increase, ${pctText(passThrough, 0)} passed on`,
       scope: `${changes.length} SKUs · ${byVendor.size} vendor${byVendor.size > 1 ? "s" : ""} · ${categories.join(", ")}`,

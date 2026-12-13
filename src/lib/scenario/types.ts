@@ -15,6 +15,7 @@ export interface PriceRow {
 
 export interface ScenarioBase {
   id: string; // OPP-001 … or "price-book"
+  key: string; // stable: the opportunity's key, or "price-book"
   kind: ScenarioKind;
   title: string;
   subtitle: string;

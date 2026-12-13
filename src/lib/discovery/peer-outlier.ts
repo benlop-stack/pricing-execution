@@ -108,6 +108,7 @@ export function detectPeerOutliers(ctx: Context): Opportunity[] {
 
     out.push({
       id: "",
+      key: `peer_outlier:${segment}:${size}`,
       kind: "peer_outlier",
       title: `${n} ${segment} account${n > 1 ? "s" : ""} (${sizeName[size] ?? size}) priced ${range(gaps)} below peers`,
       scope: `${n} of ${members.length} accounts · ${segment}, size ${size}`,

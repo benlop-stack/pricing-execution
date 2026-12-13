@@ -7,7 +7,8 @@ import { date, money, pct } from "@/lib/format";
 import { KIND_STYLE } from "@/lib/kind-style";
 
 
-export function OpportunityCard({ o, dismissed, onDismiss }: { o: Opportunity; dismissed: boolean; onDismiss: () => void }) {
+export function OpportunityCard(props: { o: Opportunity; dismissed: boolean; canDismiss: boolean; onDismiss: () => void }) {
+  const { o, dismissed, onDismiss } = props;
   const [open, setOpen] = useState(false);
   const s = KIND_STYLE[o.kind];
 
@@ -57,7 +58,7 @@ export function OpportunityCard({ o, dismissed, onDismiss }: { o: Opportunity; d
           <Link href={`/scenarios/${o.id}`} className="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700">
             Model in scenario
           </Link>
-          <button onClick={onDismiss} className="ml-auto rounded-md px-3 py-1.5 text-slate-500 hover:bg-slate-50 hover:text-slate-900">
+          <button onClick={onDismiss} disabled={!props.canDismiss} title={props.canDismiss ? undefined : "Your role can't change this"} className="ml-auto disabled:opacity-40 rounded-md px-3 py-1.5 text-slate-500 hover:bg-slate-50 hover:text-slate-900">
             {dismissed ? "Restore" : "Dismiss"}
           </button>
         </div>

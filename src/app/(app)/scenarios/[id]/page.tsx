@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RequiresData } from "@/components/workspace/provider";
 import { notFound } from "next/navigation";
 import { getDiscovery } from "@/lib/opportunities";
 import { getScenarioBase, PRICE_BOOK_ID } from "@/lib/scenarios";
@@ -15,11 +16,13 @@ export default async function ScenarioPage({ params }: { params: Promise<{ id: s
   if (!base) notFound();
 
   return (
+    <RequiresData>
     <div className="mx-auto max-w-7xl px-6 py-8">
       <Link href="/scenarios" className="text-sm text-slate-500 hover:text-slate-900">
         ← All scenarios
       </Link>
       <Workbench base={base} />
     </div>
+    </RequiresData>
   );
 }

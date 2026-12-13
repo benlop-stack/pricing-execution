@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
     "papaparse": "^5.7.1",

@@ -55,6 +55,7 @@ export function detectExpiredSpas(ctx: Context): Opportunity[] {
   return [
     {
       id: "",
+      key: "expired_spa",
       kind: "expired_spa",
       title: `${n} expired SPA${n > 1 ? "s are" : " is"} still being billed at the special price`,
       scope: `${customers.size} accounts · ${skus.size} SKUs`,

@@ -1,6 +1,7 @@
 import { getDiscovery } from "@/lib/opportunities";
 import { OpportunityBoard } from "@/components/opportunity-board";
 import { date, money, pct } from "@/lib/format";
+import { RequiresData } from "@/components/workspace/provider";
 
 export const metadata = { title: "Opportunities · Pricing Execution" };
 
@@ -10,6 +11,7 @@ export default async function OpportunitiesPage() {
   const gm = d.trailingGrossProfit / d.trailingRevenue;
 
   return (
+    <RequiresData>
     <div className="mx-auto max-w-6xl px-6 py-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -29,6 +31,7 @@ export default async function OpportunitiesPage() {
 
       <OpportunityBoard opportunities={d.opportunities} />
     </div>
+    </RequiresData>
   );
 }
 

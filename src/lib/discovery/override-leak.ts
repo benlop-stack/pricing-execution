@@ -51,6 +51,7 @@ export function detectOverrideLeak(ctx: Context): Opportunity[] {
 
     out.push({
       id: "",
+      key: `override_leak:${s.repId}`,
       kind: "override_leak",
       title: `${r?.name ?? s.repId} overrides price on ${pctText(s.rate, 0)} of lines (median rep: ${pctText(medRate, 0)})`,
       scope: `${byCust.size} accounts · ${r?.territory ?? ""} territory`,
