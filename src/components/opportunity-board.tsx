@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { KIND_LABEL, type Opportunity, type OpportunityKind } from "@/lib/discovery/types";
 import { money } from "@/lib/format";
-import { OpportunityCard, KIND_STYLE } from "./opportunity-card";
+import { KIND_STYLE } from "@/lib/kind-style";
+import { OpportunityCard } from "./opportunity-card";
 
 const STORAGE_KEY = "pe.dismissed";
 type SortBy = "lift" | "confidence" | "expected";

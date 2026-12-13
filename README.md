@@ -15,7 +15,7 @@ Built first for pricing & analytics consulting work: one workspace per client.
 ```bash
 npm install
 npm run dev             # generates the sample data on first run
-npm test                # checks the discovery engine
+npm test                # checks the discovery engine and scenario math
 ```
 
 ## Sample data
@@ -47,9 +47,18 @@ The discovery engine (`src/lib/discovery/`) reads the last 12 months of invoices
 
 `npm test` checks the engine against the problems planted in the sample data.
 
+## Scenarios (`/scenarios`)
+Model a price change before anyone approves it. Open one from any Opportunity Card ("Model in scenario") or start a general price increase on the whole price book.
+
+- **Starting point** (`src/lib/scenario/build.ts`): one row per account × item bought in the last 12 months, with today's price and cost and a *target* price that fully fixes the opportunity. Built at build time.
+- **Levers** (`src/lib/scenario/simulate.ts`, runs in the browser): share of the gap to close (or a general % change), then guardrails in this order: key items get a share of the increase → minimum gross margin → largest increase on one price → rounding (never past the limit). Volume lost per 1% increase sets the volume assumption.
+- **Results:** sales, gross profit and margin today vs. scenario; accounts, items and prices changed; guardrail hits; accounts by average price change; and each account's item prices.
+
+Lever settings are saved in the browser until the database is connected.
+
 ## Roadmap
 1. ~~Opportunity Cards (margin discovery)~~ ✓
-2. Scenario modeling: pass-through, floors and caps, rounding, volume loss; side-by-side impact
+2. ~~Scenario modeling: pass-through, floors and caps, rounding, volume loss; side-by-side impact~~ ✓
 3. Approval flow: Draft → Rep review → Exceptions → Approved → Synced → Active, with a timed rep review window and reason codes
 4. Account price sheets (PDF / Excel)
 5. Realization tracking and price waterfall

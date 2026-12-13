@@ -65,6 +65,7 @@ export function detectOverrideLeak(ctx: Context): Opportunity[] {
         `and giving away $${Math.round(s.leakage).toLocaleString()}. Gross margin on this rep's sales is ${pctText(repMargin)} vs ${pctText(medMargin)} for the median rep. ` +
         `Most common reasons: ${topReasons.map(([k, v]) => `${k} (${v})`).join(", ")}.`,
       action: `Set a discount limit for this rep at order entry, with manager approval above it; review the top accounts below together.`,
+      basis: { kind: "override_leak", repId: s.repId },
       details: {
         columns: [
           { key: "account", label: "Account" },
