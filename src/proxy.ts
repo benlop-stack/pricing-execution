@@ -1,13 +1,17 @@
 /**
  * Runs before every page: refreshes the Supabase session cookie and sends
- * signed-out visitors to /login. Data access itself is enforced by row-level
+ * signed-out visitors to /login, except to the public demo pages when
+ * PUBLIC_DEMO is on. Data access itself is enforced by row-level
  * security in the database.
  */
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PUBLIC_DEMO } from "@/lib/demo";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 const PUBLIC_PATHS = ["/login", "/auth/", "/reset-password"];
+/** Open to signed-out visitors while the public demo is on. Workspace settings stay behind sign-in. */
+const DEMO_PATHS = ["/", "/opportunities", "/scenarios"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -27,7 +31,9 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = !!data?.claims?.sub;
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p));
+  const isPublic =
+    PUBLIC_PATHS.some((p) => path === p || path.startsWith(p)) ||
+    (PUBLIC_DEMO && DEMO_PATHS.some((p) => path === p || path.startsWith(p + "/")));
 
   if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();

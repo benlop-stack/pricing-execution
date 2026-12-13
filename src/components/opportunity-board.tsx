@@ -15,31 +15,25 @@ export function OpportunityBoard({ opportunities }: { opportunities: Opportunity
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [showDismissed, setShowDismissed] = useState(false);
 
-  const { supabase, current, canEdit } = useWorkspace();
+  const { store, canEdit } = useWorkspace();
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Dismissals are saved per workspace (by the opportunity's stable key) and shared by its members.
+  // Dismissals are kept per workspace by the opportunity's stable key: shared by its members,
+  // or in this browser for the public demo.
   useEffect(() => {
     let live = true;
-    supabase
-      .from("opportunity_states")
-      .select("opportunity_key")
-      .eq("workspace_id", current.id)
-      .eq("status", "dismissed")
-      .then(({ data }) => live && setDismissed((data ?? []).map((r) => r.opportunity_key)));
+    store.dismissed().then((keys) => live && setDismissed(keys));
     return () => {
       live = false;
     };
-  }, [supabase, current.id]);
+  }, [store]);
   const toggleDismiss = async (key: string) => {
     const was = dismissed.includes(key);
     setDismissed(was ? dismissed.filter((x) => x !== key) : [...dismissed, key]);
-    const { error } = was
-      ? await supabase.from("opportunity_states").delete().eq("workspace_id", current.id).eq("opportunity_key", key)
-      : await supabase.from("opportunity_states").upsert({ workspace_id: current.id, opportunity_key: key, status: "dismissed" });
+    const error = await store.setDismissed(key, !was);
     if (error) {
       setDismissed(dismissed); // undo
-      setSaveError(error.message);
+      setSaveError(error);
     }
   };
 

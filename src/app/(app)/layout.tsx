@@ -1,12 +1,16 @@
+import { DemoBanner } from "@/components/demo-banner";
 import { Sidebar } from "@/components/sidebar";
 import { WorkspaceProvider } from "@/components/workspace/provider";
 
-/** Everything behind sign-in: the workspace context and the sidebar. */
+/** The app pages: the workspace context and the sidebar (signed in, or the public demo). */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <WorkspaceProvider>
       <Sidebar />
-      <main className="flex-1 min-w-0">{children}</main>
+      <main className="flex-1 min-w-0">
+        <DemoBanner />
+        {children}
+      </main>
     </WorkspaceProvider>
   );
 }

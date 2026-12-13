@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { PUBLIC_DEMO } from "@/lib/demo";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in · Pricing Execution" };
@@ -11,6 +13,11 @@ export default function LoginPage() {
         <Suspense>
           <LoginForm />
         </Suspense>
+        {PUBLIC_DEMO && (
+          <Link href="/opportunities" className="mt-8 block text-center text-sm text-slate-500 hover:text-slate-900">
+            Or try the demo without an account →
+          </Link>
+        )}
       </div>
     </div>
   );

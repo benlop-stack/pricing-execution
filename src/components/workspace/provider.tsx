@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { DEMO_WORKSPACE, PUBLIC_DEMO } from "@/lib/demo";
+import { browserStore, databaseStore, type WorkspaceStore } from "@/lib/workspace-store";
 
 export type Role = "owner" | "analyst" | "manager" | "rep" | "viewer";
 export interface Workspace {
@@ -23,6 +25,9 @@ interface Ctx {
   canEdit: boolean;
   isOwner: boolean;
   signOut: () => Promise<void>;
+  /** Signed-out visitor looking at the public demo. */
+  demo: boolean;
+  store: WorkspaceStore;
 }
 
 const WorkspaceContext = createContext<Ctx | null>(null);
@@ -41,13 +46,19 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [workspaces, setWorkspaces] = useState<Workspace[] | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
 
   const load = useCallback(async () => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) {
-      router.replace("/login");
+      if (!PUBLIC_DEMO) return router.replace("/login");
+      setDemo(true);
+      setUser({ id: "demo", email: "" });
+      setWorkspaces([{ ...DEMO_WORKSPACE }]);
+      setCurrentId(DEMO_WORKSPACE.id);
       return;
     }
+    setDemo(false);
     setUser({ id: auth.user.id, email: auth.user.email ?? "" });
     await supabase.rpc("accept_invites"); // join any workspace this email was invited to
     const { data, error } = await supabase
@@ -86,6 +97,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     router.refresh();
   };
 
+  const storeId = demo ? null : (workspaces?.find((w) => w.id === currentId) ?? workspaces?.[0])?.id;
+  const store = useMemo(() => (storeId ? databaseStore(supabase, storeId) : browserStore()), [supabase, storeId]);
+
   if (error) return <FullPage>Couldn&apos;t load your workspaces: {error}</FullPage>;
   if (!user || !workspaces) return <FullPage>Loading…</FullPage>;
   if (!workspaces.length) return <FirstWorkspace supabase={supabase} email={user.email} onCreated={load} signOut={signOut} />;
@@ -103,6 +117,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         canEdit: ["owner", "analyst", "manager"].includes(current.role),
         isOwner: current.role === "owner",
         signOut,
+        demo,
+        store,
       }}
     >
       {children}

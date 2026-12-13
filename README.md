@@ -67,6 +67,12 @@ Lever settings are saved in the browser until the database is connected.
 
 To apply a migration or the sign-in settings, use the SQL editor in the Supabase dashboard, or the Management API with an access token.
 
+## Public demo
+
+While `PUBLIC_DEMO` is on (the default), visitors who aren't signed in can open Opportunities and Scenarios on the sample data without an account. Their dismissals and lever settings are kept in their own browser only. Workspace settings still need sign-in, and signed-in users see their own workspaces as before.
+
+To require sign-in again, set `NEXT_PUBLIC_PUBLIC_DEMO=false` in Vercel (Project → Settings → Environment Variables) and redeploy.
+
 ## Roadmap
 1. ~~Opportunity Cards (margin discovery)~~ ✓
 2. ~~Scenario modeling: pass-through, floors and caps, rounding, volume loss; side-by-side impact~~ ✓
