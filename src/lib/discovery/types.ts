@@ -21,7 +21,10 @@ export interface DetailTable {
 
 /** An Opportunity Card: one actionable margin opportunity. */
 export interface Opportunity {
+  /** Display id by rank (OPP-001); changes when the ranking changes. */
   id: string;
+  /** Stable id of the underlying problem, used to remember dismissals and scenario settings. */
+  key: string;
   kind: OpportunityKind;
   title: string;
   /** Who and what it covers, in words, e.g. "4 accounts · HVAC Contractor, size M". */

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RequiresData } from "@/components/workspace/provider";
 import { getDiscovery } from "@/lib/opportunities";
 import { PRICE_BOOK_ID } from "@/lib/scenarios";
 import { KIND_LABEL } from "@/lib/discovery/types";
@@ -10,6 +11,7 @@ export const metadata = { title: "Scenarios · Pricing Execution" };
 export default async function ScenariosPage() {
   const d = await getDiscovery();
   return (
+    <RequiresData>
     <div className="mx-auto max-w-6xl px-6 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Scenarios</h1>
       <p className="mt-1 text-sm text-slate-500">
@@ -45,5 +47,6 @@ export default async function ScenariosPage() {
         ))}
       </div>
     </div>
+    </RequiresData>
   );
 }

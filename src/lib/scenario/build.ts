@@ -167,5 +167,5 @@ export function buildScenarioBase(data: Dataset, opp: Opportunity | null): Scena
       items[r.s] = { d: i.description, cat: i.category, kvi: i.isKvi };
     }
   }
-  return { id: opp?.id ?? "price-book", ...meta, cardLift: opp?.projectedGpLift ?? null, rows, accounts, items };
+  return { id: opp?.id ?? "price-book", key: opp?.key ?? "price-book", ...meta, cardLift: opp?.projectedGpLift ?? null, rows, accounts, items };
 }

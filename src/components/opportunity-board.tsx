@@ -5,8 +5,8 @@ import { KIND_LABEL, type Opportunity, type OpportunityKind } from "@/lib/discov
 import { money } from "@/lib/format";
 import { KIND_STYLE } from "@/lib/kind-style";
 import { OpportunityCard } from "./opportunity-card";
+import { useWorkspace } from "./workspace/provider";
 
-const STORAGE_KEY = "pe.dismissed";
 type SortBy = "lift" | "confidence" | "expected";
 
 export function OpportunityBoard({ opportunities }: { opportunities: Opportunity[] }) {
@@ -15,23 +15,38 @@ export function OpportunityBoard({ opportunities }: { opportunities: Opportunity
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [showDismissed, setShowDismissed] = useState(false);
 
-  // Dismissals are kept in this browser until the database is connected.
+  const { supabase, current, canEdit } = useWorkspace();
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Dismissals are saved per workspace (by the opportunity's stable key) and shared by its members.
   useEffect(() => {
-    try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from localStorage after mount
-      setDismissed(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]"));
-    } catch {}
-  }, []);
-  const toggleDismiss = (id: string) => {
-    const next = dismissed.includes(id) ? dismissed.filter((x) => x !== id) : [...dismissed, id];
-    setDismissed(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    let live = true;
+    supabase
+      .from("opportunity_states")
+      .select("opportunity_key")
+      .eq("workspace_id", current.id)
+      .eq("status", "dismissed")
+      .then(({ data }) => live && setDismissed((data ?? []).map((r) => r.opportunity_key)));
+    return () => {
+      live = false;
+    };
+  }, [supabase, current.id]);
+  const toggleDismiss = async (key: string) => {
+    const was = dismissed.includes(key);
+    setDismissed(was ? dismissed.filter((x) => x !== key) : [...dismissed, key]);
+    const { error } = was
+      ? await supabase.from("opportunity_states").delete().eq("workspace_id", current.id).eq("opportunity_key", key)
+      : await supabase.from("opportunity_states").upsert({ workspace_id: current.id, opportunity_key: key, status: "dismissed" });
+    if (error) {
+      setDismissed(dismissed); // undo
+      setSaveError(error.message);
+    }
   };
 
   const totals = useMemo(() => {
     const t = new Map<OpportunityKind, { n: number; lift: number }>();
     for (const o of opportunities) {
-      if (dismissed.includes(o.id)) continue;
+      if (dismissed.includes(o.key)) continue;
       const x = t.get(o.kind) ?? { n: 0, lift: 0 };
       t.set(o.kind, { n: x.n + 1, lift: x.lift + o.projectedGpLift });
     }
@@ -39,7 +54,7 @@ export function OpportunityBoard({ opportunities }: { opportunities: Opportunity
   }, [opportunities, dismissed]);
 
   const visible = opportunities
-    .filter((o) => (kind === "all" || o.kind === kind) && dismissed.includes(o.id) === showDismissed)
+    .filter((o) => (kind === "all" || o.kind === kind) && dismissed.includes(o.key) === showDismissed)
     .sort((a, b) =>
       sortBy === "lift"
         ? b.projectedGpLift - a.projectedGpLift
@@ -88,9 +103,10 @@ export function OpportunityBoard({ opportunities }: { opportunities: Opportunity
         </div>
       </div>
 
+      {saveError && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">Couldn&apos;t save: {saveError}</p>}
       <div className="mt-4 flex flex-col gap-3">
         {visible.map((o) => (
-          <OpportunityCard key={o.id} o={o} dismissed={dismissed.includes(o.id)} onDismiss={() => toggleDismiss(o.id)} />
+          <OpportunityCard key={o.key} o={o} dismissed={dismissed.includes(o.key)} canDismiss={canEdit} onDismiss={() => toggleDismiss(o.key)} />
         ))}
         {!visible.length && (
           <div className="rounded-lg border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">

@@ -1,0 +1,5 @@
+{
+  "site_url": "https://pricing-execution.vercel.app",
+  "uri_allow_list": "http://localhost:3000/**,https://pricing-execution.vercel.app/**,https://pricing-execution-pricing16.vercel.app/**,https://pricing-execution-*-pricing16.vercel.app/**",
+  "password_min_length": 10
+}

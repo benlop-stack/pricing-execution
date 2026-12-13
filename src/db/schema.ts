@@ -27,33 +27,64 @@ const money = (name: string) => numeric(name, { precision: 14, scale: 4 });
 const pct = (name: string) => numeric(name, { precision: 7, scale: 4 });
 
 // ---------------------------------------------------------------- tenancy
+// Created by supabase/migrations/0001_workspaces.sql, which also holds the
+// row-level security policies. Keep these definitions in step with it.
+
+export const memberRole = pgEnum("member_role", [
+  "owner", // you, the consultant
+  "analyst", // builds scenarios and guardrails
+  "manager", // approves out-of-policy exceptions
+  "rep", // reviews price changes for their accounts
+  "viewer",
+]);
 
 export const workspaces = pgTable("workspaces", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   industry: text("industry"),
-  currency: text("currency").notNull().default("USD"),
+  dataSource: text("data_source").notNull().default("none"), // sample | uploaded | none
+  createdBy: uuid("created_by").notNull(), // auth.users.id
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
-export const memberRole = pgEnum("member_role", [
-  "owner", // you, the consultant
-  "analyst", // builds scenarios and guardrails
-  "rep", // reviews price changes for their accounts
-  "manager", // approves out-of-policy exceptions
-  "viewer",
-]);
 
 export const workspaceMembers = pgTable(
   "workspace_members",
   {
     workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
-    userId: uuid("user_id").notNull(), // Supabase auth.users.id
+    userId: uuid("user_id").notNull(), // auth.users.id
     role: memberRole("role").notNull(),
+    email: text("email").notNull(),
     repId: text("rep_id"), // links a rep login to their accounts
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("workspace_members_pk").on(t.workspaceId, t.userId)],
+  (t) => [uniqueIndex("workspace_members_pkey").on(t.workspaceId, t.userId)],
 );
+
+export const workspaceInvites = pgTable("workspace_invites", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  role: memberRole("role").notNull(),
+  invitedBy: uuid("invited_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+});
+
+export const opportunityStates = pgTable("opportunity_states", {
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  opportunityKey: text("opportunity_key").notNull(),
+  status: text("status").notNull(), // dismissed
+  updatedBy: uuid("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const scenarioSettings = pgTable("scenario_settings", {
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  scenarioKey: text("scenario_key").notNull(),
+  levers: jsonb("levers").notNull(),
+  updatedBy: uuid("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // ---------------------------------------------------------------- master data
 
