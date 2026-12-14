@@ -20,23 +20,20 @@ const ROUNDING: { value: Rounding; label: string }[] = [
 type SaveState = "loading" | "saved" | "saving" | "unsaved" | "error";
 
 export function Workbench({ base }: { base: ScenarioBase }) {
-  const { supabase, current, canEdit } = useWorkspace();
+  const { store, current, canEdit, demo } = useWorkspace();
   const [levers, setLevers] = useState<Levers>(base.defaults);
   const [save, setSave] = useState<SaveState>("loading");
   const lastSaved = useRef<string>("");
 
-  // Lever settings are saved per workspace and scenario, shared by the workspace's members.
+  // Lever settings are saved per workspace and scenario: shared by the workspace's members,
+  // or in this browser for the public demo.
   useEffect(() => {
     let live = true;
-    supabase
-      .from("scenario_settings")
-      .select("levers")
-      .eq("workspace_id", current.id)
-      .eq("scenario_key", base.key)
-      .maybeSingle()
-      .then(({ data }) => {
+    store
+      .levers(base.key)
+      .then((saved) => {
         if (!live) return;
-        const next = data ? { ...base.defaults, ...(data.levers as Partial<Levers>) } : base.defaults;
+        const next = saved ? { ...base.defaults, ...(saved as Partial<Levers>) } : base.defaults;
         lastSaved.current = JSON.stringify(next);
         setLevers(next);
         setSave("saved");
@@ -44,7 +41,7 @@ export function Workbench({ base }: { base: ScenarioBase }) {
     return () => {
       live = false;
     };
-  }, [supabase, current.id, base.key, base.defaults]);
+  }, [store, base.key, base.defaults]);
 
   // Save a moment after the last change.
   useEffect(() => {
@@ -54,15 +51,13 @@ export function Workbench({ base }: { base: ScenarioBase }) {
     setSave("unsaved");
     const t = setTimeout(async () => {
       setSave("saving");
-      const { error } = await supabase
-        .from("scenario_settings")
-        .upsert({ workspace_id: current.id, scenario_key: base.key, levers });
+      const error = await store.saveLevers(base.key, levers);
       if (error) return setSave("error");
       lastSaved.current = json;
       setSave("saved");
     }, 700);
     return () => clearTimeout(t);
-  }, [levers, save, canEdit, supabase, current.id, base.key]);
+  }, [levers, save, canEdit, store, base.key]);
 
   const set = <K extends keyof Levers>(k: K, v: Levers[K]) => setLevers((L) => ({ ...L, [k]: v }));
   const deferred = useDeferredValue(levers);
@@ -212,7 +207,7 @@ export function Workbench({ base }: { base: ScenarioBase }) {
             <span className={`text-xs ${save === "error" ? "text-rose-700" : "text-slate-500"}`}>
               {!canEdit
                 ? "View only: your role can try levers, but changes aren't saved."
-                : { loading: "Loading saved settings…", saved: `Settings saved for everyone in ${current.name}.`, saving: "Saving…", unsaved: "Saving…", error: "Couldn't save. Check your connection." }[save]}
+                : { loading: "Loading saved settings…", saved: demo ? "Settings saved in this browser only." : `Settings saved for everyone in ${current.name}.`, saving: "Saving…", unsaved: "Saving…", error: "Couldn't save. Check your connection." }[save]}
             </span>
             <button
               disabled

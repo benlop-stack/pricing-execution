@@ -16,29 +16,33 @@ const ROLE_LABEL = { owner: "Owner", analyst: "Analyst", manager: "Manager", rep
 export function Sidebar() {
   const path = usePathname();
   const router = useRouter();
-  const { workspaces, current, select, user, signOut } = useWorkspace();
+  const { workspaces, current, select, user, signOut, demo } = useWorkspace();
 
   return (
     <aside className="hidden md:flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
       <div className="px-4 pt-5 pb-4 border-b border-slate-200">
         <div className="px-1 text-sm font-semibold tracking-tight">Pricing Execution</div>
-        <label className="mt-3 block">
-          <span className="sr-only">Workspace</span>
-          <select
-            value={current.id}
-            onChange={(e) => (e.target.value === "__new" ? router.push("/settings/new") : select(e.target.value))}
-            className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-sm"
-          >
-            {workspaces.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-            <option value="__new">+ New workspace…</option>
-          </select>
-        </label>
+        {demo ? (
+          <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-sm">{current.name}</div>
+        ) : (
+          <label className="mt-3 block">
+            <span className="sr-only">Workspace</span>
+            <select
+              value={current.id}
+              onChange={(e) => (e.target.value === "__new" ? router.push("/settings/new") : select(e.target.value))}
+              className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-sm"
+            >
+              {workspaces.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+              <option value="__new">+ New workspace…</option>
+            </select>
+          </label>
+        )}
         <div className="mt-1.5 px-1 text-xs text-slate-500">
-          {ROLE_LABEL[current.role]}
+          {demo ? "Demo" : ROLE_LABEL[current.role]}
           {current.data_source === "sample" && " · Sample data"}
         </div>
       </div>
@@ -62,6 +66,14 @@ export function Sidebar() {
           ),
         )}
       </nav>
+      {demo ? (
+        <div className="mt-auto border-t border-slate-200 p-4 text-xs text-slate-500">
+          Made-up data. Your changes stay in this browser.
+          <Link href="/login" className="mt-2 block font-medium text-slate-900 hover:underline">
+            Sign in
+          </Link>
+        </div>
+      ) : (
       <div className="mt-auto border-t border-slate-200 p-3 text-sm">
         <Link
           href="/settings"
@@ -78,6 +90,7 @@ export function Sidebar() {
           Sign out
         </button>
       </div>
+      )}
     </aside>
   );
 }
